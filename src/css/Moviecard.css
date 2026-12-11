@@ -1,0 +1,187 @@
+.movie-card {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #1a1a1a;
+  transition: transform 0.2s;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.movie-card:hover {
+  transform: translateY(-5px);
+}
+
+.movie-poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  width: 100%;
+}
+
+.movie-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.movie-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.1),
+    rgba(0, 0, 0, 0.8)
+  );
+  opacity: 0;
+  transition: opacity 0.2s;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem;
+}
+
+.movie-card:hover .movie-overlay {
+  opacity: 1;
+}
+
+.favorite-btn,
+.watchlist-btn {
+  position: absolute;
+  top: 1rem;
+  color: white;
+  font-size: 1.35rem;
+  padding: 0.5rem;
+  background-color: rgba(0, 0, 0, 0.55);
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.favorite-btn {
+  right: 1rem;
+}
+
+.watchlist-btn {
+  left: 1rem;
+}
+
+.favorite-btn:hover,
+.watchlist-btn:hover {
+  background-color: rgba(0, 0, 0, 0.85);
+}
+
+.favorite-btn.active {
+  color: #ff4757;
+}
+
+.watchlist-btn.active {
+  color: #22c55e;
+}
+
+.rating-select {
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: none;
+  padding: 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+
+.movie-info {
+  padding: 1rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.movie-info h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.movie-info p {
+  color: #999;
+  font-size: 0.9rem;
+}
+
+.user-rating {
+  color: #ffd700;
+  font-size: 0.9rem;
+  margin-top: auto;
+}
+
+@media (hover: hover) {
+  .movie-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(6, 182, 212, 0.45);
+  }
+}
+
+@media (max-width: 768px) {
+  .movie-card {
+    font-size: 0.9rem;
+  }
+
+  .movie-info {
+    padding: 0.75rem;
+  }
+
+  .favorite-btn,
+  .watchlist-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .favorite-btn,
+  .watchlist-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+
+  .movie-info {
+    padding: 8px 10px 10px;
+  }
+
+  .movie-info h3 {
+    font-size: 0.86rem;
+  }
+}
+
+/* Desktop card refinements */
+@media (min-width: 641px) {
+  .movie-info {
+    padding: 12px 14px 14px;
+  }
+
+  .movie-info h3 {
+    font-size: 0.95rem;
+    min-height: 2.85em;
+    margin-bottom: 6px;
+  }
+
+  .movie-overlay {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .movie-card:hover .movie-overlay,
+  .movie-card:focus-within .movie-overlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
