@@ -2,6 +2,11 @@ import { useState, useEffect } from "react";
 import Moviecard from "../components/Moviecard";
 import { searchMovies, getPopularMovies } from "../services/api";
 import "../css/Home.css";
+import {
+  getRecentlyWatched,
+  addToRecentlyWatched,
+  clearRecentlyWatched,
+} from "../utils/recentlyWatched";
 
 function Home() {
   const [selectedMovie, setSelectedMovie] = useState(null);
@@ -11,6 +16,10 @@ function Home() {
   const [movies, setMovies] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [recentlyWatched, setRecentlyWatched] = useState(() =>
+    getRecentlyWatched(),
+  );
+  const [lastSearch, setLastSearch] = useState(""); // keep the search term for the title
 
   useEffect(() => {
     const controller = new AbortController();
@@ -23,7 +32,9 @@ function Home() {
       } catch (err) {
         if (!controller.signal.aborted && err.name !== "AbortError") {
           console.log(err);
-          setError("Failed to load movies. Check your internet connection and try again.");
+          setError(
+            "Failed to load movies. Check your internet connection and try again.",
+          );
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -40,6 +51,14 @@ function Home() {
     setSelectedMovie(movie);
     setStreamActive(false);
     setServer("binge");
+
+    const updated = addToRecentlyWatched(movie);
+    setRecentlyWatched(updated);
+  };
+
+  const handleClearRecentlyWatched = () => {
+    clearRecentlyWatched();
+    setRecentlyWatched([]);
   };
 
   const handleCloseModal = () => {
@@ -56,11 +75,14 @@ function Home() {
     try {
       const searchResults = await searchMovies(searchQuery);
       setMovies(searchResults);
+      setLastSearch(searchQuery); // save it for the title
+      setSearchQuery(""); // clear the input
       setError(null);
-      setSearchQuery("");
     } catch (err) {
       console.log(err);
-      setError("Failed to search movies. Check your internet connection and try again.");
+      setError(
+        "Failed to search movies. Check your internet connection and try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -93,20 +115,54 @@ function Home() {
 
       {error && <div className="error-message">{error}</div>}
 
-      {loading ? (
-        <div className="loading">Loading.....</div>
-      ) : (
-        <div className="movies-grid">
-          {movies.map((movie) => (
-            <Moviecard
-              movie={movie}
-              key={movie.id}
-              onSelect={handleSelectMovie}
-            />
-          ))}
+      {/* Recently Watched - only once */}
+      {recentlyWatched.length > 0 && (
+        <div className="recently-watched-section">
+          <div className="section-header">
+            <h2>Recently Watched</h2>
+            <button
+              type="button"
+              className="clear-history-btn"
+              onClick={handleClearRecentlyWatched}
+            >
+              Clear History
+            </button>
+          </div>
+          <div className="movies-grid">
+            {recentlyWatched.map((movie) => (
+              <Moviecard
+                movie={movie}
+                key={`recent-${movie.id}`}
+                onSelect={handleSelectMovie}
+              />
+            ))}
+          </div>
         </div>
       )}
 
+      {/* Main catalog - only once */}
+      {loading ? (
+        <div className="loading">Loading...</div>
+      ) : (
+        <div className="catalog-section">
+          <h2 className="section-title">
+            {lastSearch
+              ? `Results for "${lastSearch}"`
+              : "Popular & Upcoming Movies"}
+          </h2>
+          <div className="movies-grid">
+            {movies.map((movie) => (
+              <Moviecard
+                movie={movie}
+                key={movie.id}
+                onSelect={handleSelectMovie}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Player Modal */}
       {selectedMovie && (
         <div className="player-modal" onClick={handleCloseModal}>
           <div className="player-content" onClick={(e) => e.stopPropagation()}>
@@ -142,10 +198,7 @@ function Home() {
               </button>
 
               {streamActive && (
-                <button
-                  type="button"
-                  onClick={() => setStreamActive(false)}
-                >
+                <button type="button" onClick={() => setStreamActive(false)}>
                   Stop Frame
                 </button>
               )}
@@ -168,7 +221,8 @@ function Home() {
                   <div className="player-preview-details">
                     <h4>{selectedMovie.title}</h4>
                     <p>
-                      Ready in the Cine Pulse player. Press Play Stream to load the embed player or open directly in a new tab if blocked.
+                      Ready in the Cine Pulse player. Press Play Stream to load
+                      the embed player or open directly in a new tab if blocked.
                     </p>
                     <div className="player-preview-actions">
                       <button

@@ -15,7 +15,7 @@ export const getPopularMovies = async (signal) => {
 export const searchMovies = async (query, signal) => {
   const response = await fetch(
     `${BASE_URL}/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(query)}`,
-    { signal }
+    { signal },
   );
   if (!response.ok) {
     throw new Error(`TMDB error: ${response.status}`);
