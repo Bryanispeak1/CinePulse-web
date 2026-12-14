@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Moviecard from "../components/Moviecard";
 import { searchMovies, getPopularMovies } from "../services/api";
 import "../css/Home.css";
@@ -7,6 +7,7 @@ import {
   addToRecentlyWatched,
   clearRecentlyWatched,
 } from "../utils/recentlyWatched";
+import { useLocation, useNavigate } from "react-router-dom";
 
 function Home() {
   const [selectedMovie, setSelectedMovie] = useState(null);
@@ -19,19 +20,63 @@ function Home() {
   const [recentlyWatched, setRecentlyWatched] = useState(() =>
     getRecentlyWatched(),
   );
-  const [lastSearch, setLastSearch] = useState(""); // keep the search term for the title
+  const [lastSearch, setLastSearch] = useState("");
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleSelectMovie = useCallback((movie, autoPlay = false) => {
+    setSelectedMovie(movie);
+    setStreamActive(autoPlay);
+    setServer("binge");
+
+    const updated = addToRecentlyWatched(movie);
+    setRecentlyWatched(updated);
+  }, []);
+
+  const handleClearRecentlyWatched = useCallback(() => {
+    clearRecentlyWatched();
+    setRecentlyWatched([]);
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setSelectedMovie(null);
+    setStreamActive(false);
+  }, []);
+
+  const [prevIncomingMovie, setPrevIncomingMovie] = useState(null);
+  const incomingMovie = location.state?.playMovie || null;
+
+  if (incomingMovie !== prevIncomingMovie) {
+    setPrevIncomingMovie(incomingMovie);
+    if (incomingMovie) {
+      setSelectedMovie(incomingMovie);
+      setStreamActive(true);
+      setServer("binge");
+
+      const updated = addToRecentlyWatched(incomingMovie);
+      setRecentlyWatched(updated);
+    }
+  }
 
   useEffect(() => {
+    if (!location.state?.playMovie) return;
+    navigate(location.pathname, { replace: true, state: {} });
+  }, [location.state, location.pathname, navigate]);
+
+  // Load popular movies on mount
+  useEffect(() => {
     const controller = new AbortController();
+
     const loadPopularMovies = async () => {
       try {
         const popularMovies = await getPopularMovies(controller.signal);
         if (!controller.signal.aborted) {
           setMovies(popularMovies);
+          setError(null);
         }
       } catch (err) {
         if (!controller.signal.aborted && err.name !== "AbortError") {
-          console.log(err);
+          console.error(err);
           setError(
             "Failed to load movies. Check your internet connection and try again.",
           );
@@ -47,41 +92,41 @@ function Home() {
     return () => controller.abort();
   }, []);
 
-  const handleSelectMovie = (movie) => {
-    setSelectedMovie(movie);
-    setStreamActive(false);
-    setServer("binge");
-
-    const updated = addToRecentlyWatched(movie);
-    setRecentlyWatched(updated);
-  };
-
-  const handleClearRecentlyWatched = () => {
-    clearRecentlyWatched();
-    setRecentlyWatched([]);
-  };
-
-  const handleCloseModal = () => {
-    setSelectedMovie(null);
-    setStreamActive(false);
-  };
-
   const handleSearch = async (e) => {
     e.preventDefault();
-    if (!searchQuery.trim() || loading) return;
+    const query = searchQuery.trim();
+    if (!query || loading) return;
 
     setError(null);
     setLoading(true);
+
     try {
-      const searchResults = await searchMovies(searchQuery);
+      const searchResults = await searchMovies(query);
       setMovies(searchResults);
-      setLastSearch(searchQuery); // save it for the title
-      setSearchQuery(""); // clear the input
-      setError(null);
+      setLastSearch(query);
+      setSearchQuery("");
     } catch (err) {
-      console.log(err);
+      console.error(err);
       setError(
         "Failed to search movies. Check your internet connection and try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBackToPopular = async () => {
+    setLastSearch("");
+    setError(null);
+    setLoading(true);
+
+    try {
+      const popularMovies = await getPopularMovies();
+      setMovies(popularMovies);
+    } catch (err) {
+      console.error(err);
+      setError(
+        "Failed to load movies. Check your internet connection and try again.",
       );
     } finally {
       setLoading(false);
@@ -108,14 +153,14 @@ function Home() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
-        <button type="submit" className="search-button">
+        <button type="submit" className="search-button" disabled={loading}>
           Search
         </button>
       </form>
 
       {error && <div className="error-message">{error}</div>}
 
-      {/* Recently Watched - only once */}
+      {/* Recently Watched */}
       {recentlyWatched.length > 0 && (
         <div className="recently-watched-section">
           <div className="section-header">
@@ -140,25 +185,45 @@ function Home() {
         </div>
       )}
 
-      {/* Main catalog - only once */}
+      {/* Main catalog */}
       {loading ? (
         <div className="loading">Loading...</div>
       ) : (
         <div className="catalog-section">
-          <h2 className="section-title">
-            {lastSearch
-              ? `Results for "${lastSearch}"`
-              : "Popular & Upcoming Movies"}
-          </h2>
-          <div className="movies-grid">
-            {movies.map((movie) => (
-              <Moviecard
-                movie={movie}
-                key={movie.id}
-                onSelect={handleSelectMovie}
-              />
-            ))}
+          <div className="section-header">
+            <h2 className="section-title">
+              {lastSearch
+                ? `Results for "${lastSearch}"`
+                : "Popular & Upcoming Movies"}
+            </h2>
+            {lastSearch && (
+              <button
+                type="button"
+                className="clear-history-btn"
+                onClick={handleBackToPopular}
+              >
+                Back to Popular
+              </button>
+            )}
           </div>
+
+          {movies.length === 0 ? (
+            <div className="empty-state">
+              {lastSearch
+                ? `No movies found for "${lastSearch}". Try a different search.`
+                : "No movies available right now."}
+            </div>
+          ) : (
+            <div className="movies-grid">
+              {movies.map((movie) => (
+                <Moviecard
+                  movie={movie}
+                  key={movie.id}
+                  onSelect={handleSelectMovie}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -170,7 +235,8 @@ function Home() {
               <div>
                 <h3>{selectedMovie.title}</h3>
                 <span className="player-meta">
-                  {releaseYear ? `${releaseYear} • ` : ""}ID: {selectedMovie.id}
+                  {releaseYear ? `${releaseYear} • ` : ""}
+                  ID: {selectedMovie.id}
                 </span>
               </div>
               <button type="button" onClick={handleCloseModal}>
@@ -250,7 +316,6 @@ function Home() {
                   title={selectedMovie.title}
                   width="100%"
                   height="460"
-                  frameBorder="0"
                   allow="autoplay; fullscreen; picture-in-picture"
                   allowFullScreen
                 />
