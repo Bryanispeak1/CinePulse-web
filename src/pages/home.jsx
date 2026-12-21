@@ -308,9 +308,7 @@ function Home() {
         <section className="home-section">
           <div className="section-header">
             <h2 className="section-title">
-              {lastSearch
-                ? `Results for "${lastSearch}"`
-                : "Popular & Upcoming Movies"}
+              {lastSearch ? `Results for "${lastSearch}"` : "Movies"}
             </h2>
             {lastSearch && (
               <button
