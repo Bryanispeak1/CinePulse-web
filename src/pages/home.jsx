@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import Moviecard from "../components/Moviecard";
 import { searchMovies, getPopularMovies } from "../services/api";
 import "../css/Home.css";
@@ -8,6 +8,14 @@ import {
   clearRecentlyWatched,
 } from "../utils/recentlyWatched";
 import { useLocation, useNavigate } from "react-router-dom";
+
+const TMDB_BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
+const TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
+
+function getImageUrl(path, base = TMDB_POSTER_BASE) {
+  if (!path) return "";
+  return path.startsWith("http") ? path : `${base}${path}`;
+}
 
 function Home() {
   const [selectedMovie, setSelectedMovie] = useState(null);
@@ -21,8 +29,25 @@ function Home() {
     getRecentlyWatched(),
   );
   const [lastSearch, setLastSearch] = useState("");
+  const [heroIndex, setHeroIndex] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const heroMovies = useMemo(() => {
+    if (lastSearch || movies.length === 0) return [];
+    return movies.filter((m) => m.backdrop_path || m.poster_path).slice(0, 5);
+  }, [movies, lastSearch]);
+
+  // Auto-advance hero every 7s without scroll-snap glitches
+  useEffect(() => {
+    if (heroMovies.length <= 1 || selectedMovie) return;
+    const timer = setInterval(() => {
+      setHeroIndex((prev) => (prev + 1) % heroMovies.length);
+    }, 7000);
+    return () => clearInterval(timer);
+  }, [heroMovies.length, selectedMovie]);
+
+  const activeHero = heroMovies[heroIndex] || heroMovies[0] || null;
 
   const handleSelectMovie = useCallback((movie, autoPlay = false) => {
     setSelectedMovie(movie);
@@ -63,7 +88,6 @@ function Home() {
     navigate(location.pathname, { replace: true, state: {} });
   }, [location.state, location.pathname, navigate]);
 
-  // Load popular movies on mount
   useEffect(() => {
     const controller = new AbortController();
 
@@ -104,6 +128,7 @@ function Home() {
       const searchResults = await searchMovies(query);
       setMovies(searchResults);
       setLastSearch(query);
+      setHeroIndex(0);
       setSearchQuery("");
     } catch (err) {
       console.error(err);
@@ -117,6 +142,7 @@ function Home() {
 
   const handleBackToPopular = async () => {
     setLastSearch("");
+    setHeroIndex(0);
     setError(null);
     setLoading(true);
 
@@ -145,10 +171,11 @@ function Home() {
 
   return (
     <div className="home">
+      {/* Compact Liquid Glass Search Bar */}
       <form onSubmit={handleSearch} className="search-form">
         <input
           type="text"
-          placeholder="Search for movies......."
+          placeholder="Search movies, genres, titles..."
           className="search-input"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -160,11 +187,102 @@ function Home() {
 
       {error && <div className="error-message">{error}</div>}
 
-      {/* Recently Watched */}
+      {/* Featured Hero Carousel (Hidden while viewing search results) */}
+      {!loading && !lastSearch && activeHero && (
+        <section className="hero-carousel">
+          <div
+            className="hero-backdrop"
+            style={{
+              backgroundImage: `url(${getImageUrl(
+                activeHero.backdrop_path || activeHero.poster_path,
+                TMDB_BACKDROP_BASE,
+              )})`,
+            }}
+          >
+            <div className="hero-gradient" />
+
+            <div className="hero-content">
+              <span className="hero-badge">Featured</span>
+              <h1 className="hero-title">{activeHero.title}</h1>
+              <div className="hero-meta">
+                {activeHero.release_date
+                  ? activeHero.release_date.slice(0, 4)
+                  : "TBA"}
+                {" • "}★{" "}
+                {activeHero.vote_average
+                  ? activeHero.vote_average.toFixed(1)
+                  : "—"}
+              </div>
+              {activeHero.overview && (
+                <p className="hero-overview">{activeHero.overview}</p>
+              )}
+
+              <div className="hero-actions">
+                <button
+                  type="button"
+                  className="hero-play-btn"
+                  onClick={() => handleSelectMovie(activeHero, true)}
+                >
+                  ▶ Watch Now
+                </button>
+                <button
+                  type="button"
+                  className="hero-glass-btn"
+                  onClick={() => handleSelectMovie(activeHero, false)}
+                >
+                  Details
+                </button>
+              </div>
+            </div>
+
+            {heroMovies.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="hero-nav hero-nav-prev"
+                  aria-label="Previous featured movie"
+                  onClick={() =>
+                    setHeroIndex(
+                      (prev) =>
+                        (prev - 1 + heroMovies.length) % heroMovies.length,
+                    )
+                  }
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  className="hero-nav hero-nav-next"
+                  aria-label="Next featured movie"
+                  onClick={() =>
+                    setHeroIndex((prev) => (prev + 1) % heroMovies.length)
+                  }
+                >
+                  ›
+                </button>
+
+                <div className="hero-dots">
+                  {heroMovies.map((m, idx) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      aria-label={`Show ${m.title}`}
+                      className={`hero-dot ${idx === heroIndex ? "active" : ""}`}
+                      onClick={() => setHeroIndex(idx)}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Recently Watched Rail */}
       {recentlyWatched.length > 0 && (
-        <div className="recently-watched-section">
+        <section className="home-section">
           <div className="section-header">
-            <h2>Recently Watched</h2>
+            <h2 className="section-title">Recently Watched</h2>
             <button
               type="button"
               className="clear-history-btn"
@@ -173,23 +291,21 @@ function Home() {
               Clear History
             </button>
           </div>
-          <div className="movies-grid">
+          <div className="movies-rail">
             {recentlyWatched.map((movie) => (
-              <Moviecard
-                movie={movie}
-                key={`recent-${movie.id}`}
-                onSelect={handleSelectMovie}
-              />
+              <div className="rail-item" key={`recent-${movie.id}`}>
+                <Moviecard movie={movie} onSelect={handleSelectMovie} />
+              </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Main catalog */}
+      {/* Main Catalog */}
       {loading ? (
-        <div className="loading">Loading...</div>
+        <div className="loading">Loading movies...</div>
       ) : (
-        <div className="catalog-section">
+        <section className="home-section">
           <div className="section-header">
             <h2 className="section-title">
               {lastSearch
@@ -224,29 +340,35 @@ function Home() {
               ))}
             </div>
           )}
-        </div>
+        </section>
       )}
 
-      {/* Player Modal */}
+      {/* Responsive Player Modal */}
       {selectedMovie && (
         <div className="player-modal" onClick={handleCloseModal}>
           <div className="player-content" onClick={(e) => e.stopPropagation()}>
             <div className="player-header">
-              <div>
+              <div className="player-title-wrap">
                 <h3>{selectedMovie.title}</h3>
                 <span className="player-meta">
                   {releaseYear ? `${releaseYear} • ` : ""}
                   ID: {selectedMovie.id}
                 </span>
               </div>
-              <button type="button" onClick={handleCloseModal}>
-                X
+              <button
+                type="button"
+                className="player-close-btn"
+                onClick={handleCloseModal}
+                aria-label="Close player"
+              >
+                ✕
               </button>
             </div>
 
             <div className="episode-controls">
               <button
                 type="button"
+                className="glass-control-btn"
                 onClick={() => {
                   setServer((prev) => (prev === "binge" ? "vidlink" : "binge"));
                   setStreamActive(false);
@@ -264,7 +386,11 @@ function Home() {
               </button>
 
               {streamActive && (
-                <button type="button" onClick={() => setStreamActive(false)}>
+                <button
+                  type="button"
+                  className="glass-control-btn"
+                  onClick={() => setStreamActive(false)}
+                >
                   Stop Frame
                 </button>
               )}
@@ -275,11 +401,7 @@ function Home() {
                 <div className="player-preview-card">
                   {selectedMovie.poster_path && (
                     <img
-                      src={
-                        selectedMovie.poster_path.startsWith("http")
-                          ? selectedMovie.poster_path
-                          : `https://image.tmdb.org/t/p/w500${selectedMovie.poster_path}`
-                      }
+                      src={getImageUrl(selectedMovie.poster_path)}
                       alt={selectedMovie.title}
                       className="player-preview-poster"
                     />
@@ -310,15 +432,15 @@ function Home() {
                   </div>
                 </div>
               ) : (
-                <iframe
-                  key={`${selectedMovie.id}-${server}`}
-                  src={movieEmbedUrl}
-                  title={selectedMovie.title}
-                  width="100%"
-                  height="460"
-                  allow="autoplay; fullscreen; picture-in-picture"
-                  allowFullScreen
-                />
+                <div className="player-iframe-wrap">
+                  <iframe
+                    key={`${selectedMovie.id}-${server}`}
+                    src={movieEmbedUrl}
+                    title={selectedMovie.title}
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
               )}
             </div>
 
