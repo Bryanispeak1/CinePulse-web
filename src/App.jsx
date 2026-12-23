@@ -1,6 +1,7 @@
 import "./css/App.css";
 import { useState, useCallback } from "react";
 import { Routes, Route } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 import Home from "./pages/home";
 import Favorites from "./pages/favorites";
 import Watchlist from "./pages/watchlist";
@@ -31,6 +32,7 @@ function App() {
           <Route path="/anime" element={<Anime />} />
         </Routes>
       </main>
+      <Analytics />
     </MovieProvider>
   );
 }
