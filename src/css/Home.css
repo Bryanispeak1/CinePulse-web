@@ -350,3 +350,23 @@
     font-size: 0.78rem;
   }
 }
+/* Holiday Picks Rail */
+.holiday-picks-section {
+  margin-bottom: 2.2rem;
+}
+
+.holiday-picks-title {
+  color: #fef3c7;
+}
+
+.holiday-picks-badge {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  background: rgba(15, 81, 50, 0.45);
+  color: #fef3c7;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

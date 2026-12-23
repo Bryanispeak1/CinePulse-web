@@ -63,6 +63,7 @@ function Home() {
       return next;
     });
   }, []);
+  const [holidayMovies, setHolidayMovies] = useState([]);
 
   const heroMovies = useMemo(() => {
     if (lastSearch || movies.length === 0) return [];
@@ -146,6 +147,41 @@ function Home() {
     loadPopularMovies();
     return () => controller.abort();
   }, []);
+  useEffect(() => {
+    if (!festiveMode) return;
+    let cancelled = false;
+
+    const loadHolidayPicks = async () => {
+      try {
+        const queries = ["Home Alone", "Klaus", "Elf", "The Polar Express"];
+        const responses = await Promise.all(
+          queries.map((q) => searchMovies(q).catch(() => [])),
+        );
+
+        if (cancelled) return;
+
+        // Grab top hits, deduplicate by movie.id, and cap at 10 cards
+        const seen = new Set();
+        const picks = [];
+        for (const list of responses) {
+          for (const movie of list.slice(0, 3)) {
+            if (!movie?.id || seen.has(movie.id)) continue;
+            if (!movie.poster_path && !movie.backdrop_path) continue;
+            seen.add(movie.id);
+            picks.push(movie);
+          }
+        }
+        setHolidayMovies(picks.slice(0, 10));
+      } catch (err) {
+        console.error("Failed to load holiday picks:", err);
+      }
+    };
+
+    loadHolidayPicks();
+    return () => {
+      cancelled = true;
+    };
+  }, [festiveMode]);
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -336,6 +372,24 @@ function Home() {
                 </div>
               </>
             )}
+          </div>
+        </section>
+      )}
+      {/* Holiday Picks Rail (Only visible when Festive Mode is on) */}
+      {festiveMode && !lastSearch && holidayMovies.length > 0 && (
+        <section className="home-section holiday-picks-section">
+          <div className="section-header">
+            <h2 className="section-title holiday-picks-title">
+              🎄 Holiday Picks
+            </h2>
+            <span className="holiday-picks-badge">Festive</span>
+          </div>
+          <div className="movies-rail">
+            {holidayMovies.map((movie) => (
+              <div className="rail-item" key={`holiday-${movie.id}`}>
+                <Moviecard movie={movie} onSelect={handleSelectMovie} />
+              </div>
+            ))}
           </div>
         </section>
       )}
