@@ -812,3 +812,10 @@ body {
     width: 104px;
   }
 }
+html[data-festive="true"] .favorite-btn.active,
+html[data-festive="true"] .watchlist-btn.active,
+html[data-festive="true"] [data-active="true"] {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.65);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+}

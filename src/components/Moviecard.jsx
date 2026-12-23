@@ -1,7 +1,12 @@
 import "../css/Moviecard.css";
 import { useMovieContext } from "../contexts/useMovieContext";
 
-function Moviecard({ movie, onSelect }) {
+function Moviecard({
+  movie,
+  onSelect,
+  festive = false,
+  isHolidayPick = false,
+}) {
   const {
     isFavorite,
     addToFavorites,
@@ -27,9 +32,21 @@ function Moviecard({ movie, onSelect }) {
     else addToWatchlist(movie);
   }
 
+  const showHolidayBadge = festive && isHolidayPick;
+
   return (
-    <div className="movie-card" onClick={() => onSelect?.(movie)}>
+    <div
+      className={`movie-card ${festive ? "is-festive" : ""} ${
+        showHolidayBadge ? "is-holiday-pick" : ""
+      }`}
+      onClick={() => onSelect?.(movie)}
+    >
       <div className="movie-poster">
+        {showHolidayBadge && (
+          <span className="holiday-card-tag" aria-hidden="true">
+            🎄
+          </span>
+        )}
         <img
           src={
             movie.poster_path
@@ -44,6 +61,7 @@ function Moviecard({ movie, onSelect }) {
           <button
             type="button"
             className={`favorite-btn ${favorite ? "active" : ""}`}
+            data-active={favorite ? "true" : "false"}
             onClick={onfavoriteclick}
           >
             ❤
@@ -51,6 +69,7 @@ function Moviecard({ movie, onSelect }) {
           <button
             type="button"
             className={`watchlist-btn ${watchlisted ? "active" : ""}`}
+            data-active={watchlisted ? "true" : "false"}
             onClick={onWatchlistclick}
             title={watchlisted ? "Remove from Watchlist" : "Add to Watchlist"}
           >

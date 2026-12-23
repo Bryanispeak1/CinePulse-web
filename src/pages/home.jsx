@@ -12,6 +12,22 @@ import { useLocation, useNavigate } from "react-router-dom";
 const TMDB_BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
 const TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
 
+const HOLIDAY_FILTERS = ["All", "Family & Comedy", "Animated", "Feel-Good"];
+const STRING_LIGHTS = [
+  "gold",
+  "pine",
+  "crimson",
+  "gold",
+  "ice",
+  "pine",
+  "crimson",
+  "gold",
+  "pine",
+  "ice",
+  "crimson",
+  "gold",
+];
+
 // Lightweight pure-CSS snowflake presets (no JS animation loop)
 const SNOWFLAKES = [
   { left: "4%", size: 4, duration: "11s", delay: "0s", opacity: 0.7 },
@@ -36,6 +52,33 @@ function getImageUrl(path, base = TMDB_POSTER_BASE) {
   return path.startsWith("http") ? path : `${base}${path}`;
 }
 
+function matchesHolidayFilter(movie, filter) {
+  if (filter === "All") return true;
+  const genres = Array.isArray(movie?.genre_ids) ? movie.genre_ids : [];
+  const text = `${movie?.title || ""} ${movie?.overview || ""}`.toLowerCase();
+
+  if (filter === "Animated") {
+    return (
+      genres.includes(16) ||
+      /klaus|polar express|grinch|animation|animated|elf/i.test(text)
+    );
+  }
+  if (filter === "Family & Comedy") {
+    return (
+      genres.includes(10751) ||
+      genres.includes(35) ||
+      /home alone|elf|comedy|family|prank/i.test(text)
+    );
+  }
+  if (filter === "Feel-Good") {
+    return (
+      (movie?.vote_average ?? 0) >= 6.5 ||
+      /heart|miracle|christmas|holiday|joy|warm/i.test(text)
+    );
+  }
+  return true;
+}
+
 function Home() {
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [streamActive, setStreamActive] = useState(false);
@@ -53,8 +96,15 @@ function Home() {
     const saved = localStorage.getItem("cinepulse_festive_mode");
     return saved === null ? true : saved === "true";
   });
+  const [holidayMovies, setHolidayMovies] = useState([]);
+  const [holidayFilter, setHolidayFilter] = useState("All");
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Sync global festive attribute for Favorites/Watchlist/Navbar tinting
+  useEffect(() => {
+    document.documentElement.dataset.festive = festiveMode ? "true" : "false";
+  }, [festiveMode]);
 
   const toggleFestiveMode = useCallback(() => {
     setFestiveMode((prev) => {
@@ -63,7 +113,14 @@ function Home() {
       return next;
     });
   }, []);
-  const [holidayMovies, setHolidayMovies] = useState([]);
+
+  const filteredHolidayMovies = useMemo(() => {
+    if (holidayFilter === "All") return holidayMovies;
+    const matched = holidayMovies.filter((m) =>
+      matchesHolidayFilter(m, holidayFilter),
+    );
+    return matched.length > 0 ? matched : holidayMovies;
+  }, [holidayMovies, holidayFilter]);
 
   const heroMovies = useMemo(() => {
     if (lastSearch || movies.length === 0) return [];
@@ -147,6 +204,7 @@ function Home() {
     loadPopularMovies();
     return () => controller.abort();
   }, []);
+
   useEffect(() => {
     if (!festiveMode) return;
     let cancelled = false;
@@ -160,7 +218,6 @@ function Home() {
 
         if (cancelled) return;
 
-        // Grab top hits, deduplicate by movie.id, and cap at 10 cards
         const seen = new Set();
         const picks = [];
         for (const list of responses) {
@@ -239,22 +296,25 @@ function Home() {
   return (
     <div className={`home ${festiveMode ? "festive-active" : ""}`}>
       {festiveMode && (
-        <div className="snowfall-layer" aria-hidden="true">
-          {SNOWFLAKES.map((flake, idx) => (
-            <span
-              key={idx}
-              className="snowflake"
-              style={{
-                left: flake.left,
-                width: `${flake.size}px`,
-                height: `${flake.size}px`,
-                animationDuration: flake.duration,
-                animationDelay: flake.delay,
-                opacity: flake.opacity,
-              }}
-            />
-          ))}
-        </div>
+        <>
+          <div className="snowfall-layer" aria-hidden="true">
+            {SNOWFLAKES.map((flake, idx) => (
+              <span
+                key={idx}
+                className="snowflake"
+                style={{
+                  left: flake.left,
+                  width: `${flake.size}px`,
+                  height: `${flake.size}px`,
+                  animationDuration: flake.duration,
+                  animationDelay: flake.delay,
+                  opacity: flake.opacity,
+                }}
+              />
+            ))}
+          </div>
+          <div className="winter-vignette" aria-hidden="true" />
+        </>
       )}
 
       {/* Compact Liquid Glass Search Bar + Holiday Toggle */}
@@ -288,6 +348,18 @@ function Home() {
       {/* Featured Hero Carousel (Hidden while viewing search results) */}
       {!loading && !lastSearch && activeHero && (
         <section className="hero-carousel">
+          {festiveMode && (
+            <div className="glass-string-lights" aria-hidden="true">
+              {STRING_LIGHTS.map((tone, idx) => (
+                <span
+                  key={idx}
+                  className={`string-bulb bulb-${tone}`}
+                  style={{ animationDelay: `${(idx % 4) * 0.35}s` }}
+                />
+              ))}
+            </div>
+          )}
+
           <div
             className="hero-backdrop"
             style={{
@@ -375,8 +447,9 @@ function Home() {
           </div>
         </section>
       )}
+
       {/* Holiday Picks Rail (Only visible when Festive Mode is on) */}
-      {festiveMode && !lastSearch && holidayMovies.length > 0 && (
+      {festiveMode && !lastSearch && filteredHolidayMovies.length > 0 && (
         <section className="home-section holiday-picks-section">
           <div className="section-header">
             <h2 className="section-title holiday-picks-title">
@@ -384,10 +457,33 @@ function Home() {
             </h2>
             <span className="holiday-picks-badge">Festive</span>
           </div>
-          <div className="movies-rail">
-            {holidayMovies.map((movie) => (
+
+          <div
+            className="holiday-filter-chips"
+            role="group"
+            aria-label="Holiday filters"
+          >
+            {HOLIDAY_FILTERS.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                className={`holiday-chip ${holidayFilter === chip ? "active" : ""}`}
+                onClick={() => setHolidayFilter(chip)}
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+
+          <div className="movies-rail holiday-rail">
+            {filteredHolidayMovies.map((movie) => (
               <div className="rail-item" key={`holiday-${movie.id}`}>
-                <Moviecard movie={movie} onSelect={handleSelectMovie} />
+                <Moviecard
+                  movie={movie}
+                  onSelect={handleSelectMovie}
+                  festive={festiveMode}
+                  isHolidayPick
+                />
               </div>
             ))}
           </div>
@@ -410,7 +506,11 @@ function Home() {
           <div className="movies-rail">
             {recentlyWatched.map((movie) => (
               <div className="rail-item" key={`recent-${movie.id}`}>
-                <Moviecard movie={movie} onSelect={handleSelectMovie} />
+                <Moviecard
+                  movie={movie}
+                  onSelect={handleSelectMovie}
+                  festive={festiveMode}
+                />
               </div>
             ))}
           </div>
@@ -450,6 +550,7 @@ function Home() {
                   movie={movie}
                   key={movie.id}
                   onSelect={handleSelectMovie}
+                  festive={festiveMode}
                 />
               ))}
             </div>

@@ -22,15 +22,15 @@ function SplashScreen({ onFinish }) {
   })();
 
   useEffect(() => {
-    // Start fading out at 2.1s
+    // Start fading out at 2.5s
     const fadeTimer = setTimeout(() => {
       setFading(true);
-    }, 2100);
+    }, 2500);
 
-    // Unmount completely at 2.6s
+    // Unmount completely at 3.5s
     const removeTimer = setTimeout(() => {
       if (onFinish) onFinish();
-    }, 2600);
+    }, 3500);
 
     return () => {
       clearTimeout(fadeTimer);

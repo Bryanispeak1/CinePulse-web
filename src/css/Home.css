@@ -415,3 +415,123 @@ body,
     font-size: 0.74rem;
   }
 }
+/* Winter Vignette / Frost Edge */
+.winter-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background: radial-gradient(
+    circle at 50% 45%,
+    transparent 52%,
+    rgba(15, 81, 50, 0.14) 84%,
+    rgba(186, 230, 253, 0.08) 100%
+  );
+}
+
+/* Glass String Lights */
+.glass-string-lights {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 6px 14px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 10, 12, 0.72),
+    rgba(8, 10, 12, 0.15)
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.string-bulb {
+  width: 8px;
+  height: 11px;
+  border-radius: 999px;
+  animation: bulbPulse 2.4s ease-in-out infinite alternate;
+}
+
+.bulb-gold {
+  background: #fbbf24;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+}
+
+.bulb-pine {
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.75);
+}
+
+.bulb-crimson {
+  background: #fb7185;
+  box-shadow: 0 0 10px rgba(251, 113, 133, 0.75);
+}
+
+.bulb-ice {
+  background: #bae6fd;
+  box-shadow: 0 0 10px rgba(186, 230, 253, 0.8);
+}
+
+@keyframes bulbPulse {
+  from {
+    opacity: 0.42;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(1px);
+  }
+}
+
+/* Season Quick-Filter Chips */
+.holiday-filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.holiday-filter-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.holiday-chip {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.holiday-chip.active {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(15, 81, 50, 0.45);
+  color: #fef3c7;
+}
+
+/* Holiday Card Glow & Badge */
+.holiday-rail .rail-item {
+  position: relative;
+}
+
+.holiday-rail .rail-item:hover {
+  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.28));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .string-bulb,
+  .snowflake {
+    animation: none;
+  }
+}
