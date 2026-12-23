@@ -12,6 +12,25 @@ import { useLocation, useNavigate } from "react-router-dom";
 const TMDB_BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
 const TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
 
+// Lightweight pure-CSS snowflake presets (no JS animation loop)
+const SNOWFLAKES = [
+  { left: "4%", size: 4, duration: "11s", delay: "0s", opacity: 0.7 },
+  { left: "10%", size: 3, duration: "14s", delay: "2s", opacity: 0.5 },
+  { left: "16%", size: 5, duration: "10s", delay: "4s", opacity: 0.65 },
+  { left: "22%", size: 3, duration: "13s", delay: "1s", opacity: 0.45 },
+  { left: "29%", size: 4, duration: "12s", delay: "5s", opacity: 0.6 },
+  { left: "36%", size: 5, duration: "15s", delay: "0.5s", opacity: 0.5 },
+  { left: "43%", size: 3, duration: "9s", delay: "3s", opacity: 0.75 },
+  { left: "50%", size: 4, duration: "13s", delay: "6s", opacity: 0.55 },
+  { left: "57%", size: 3, duration: "11s", delay: "1.5s", opacity: 0.6 },
+  { left: "63%", size: 5, duration: "14s", delay: "3.5s", opacity: 0.5 },
+  { left: "70%", size: 4, duration: "10s", delay: "0.8s", opacity: 0.7 },
+  { left: "76%", size: 3, duration: "16s", delay: "2.5s", opacity: 0.45 },
+  { left: "82%", size: 5, duration: "12s", delay: "4.5s", opacity: 0.65 },
+  { left: "88%", size: 3, duration: "11s", delay: "1.2s", opacity: 0.55 },
+  { left: "94%", size: 4, duration: "13s", delay: "5.2s", opacity: 0.6 },
+];
+
 function getImageUrl(path, base = TMDB_POSTER_BASE) {
   if (!path) return "";
   return path.startsWith("http") ? path : `${base}${path}`;
@@ -30,8 +49,20 @@ function Home() {
   );
   const [lastSearch, setLastSearch] = useState("");
   const [heroIndex, setHeroIndex] = useState(0);
+  const [festiveMode, setFestiveMode] = useState(() => {
+    const saved = localStorage.getItem("cinepulse_festive_mode");
+    return saved === null ? true : saved === "true";
+  });
   const location = useLocation();
   const navigate = useNavigate();
+
+  const toggleFestiveMode = useCallback(() => {
+    setFestiveMode((prev) => {
+      const next = !prev;
+      localStorage.setItem("cinepulse_festive_mode", String(next));
+      return next;
+    });
+  }, []);
 
   const heroMovies = useMemo(() => {
     if (lastSearch || movies.length === 0) return [];
@@ -170,20 +201,51 @@ function Home() {
     : selectedMovie?.year || "";
 
   return (
-    <div className="home">
-      {/* Compact Liquid Glass Search Bar */}
-      <form onSubmit={handleSearch} className="search-form">
-        <input
-          type="text"
-          placeholder="Search movies, genres, titles..."
-          className="search-input"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-        <button type="submit" className="search-button" disabled={loading}>
-          Search
+    <div className={`home ${festiveMode ? "festive-active" : ""}`}>
+      {festiveMode && (
+        <div className="snowfall-layer" aria-hidden="true">
+          {SNOWFLAKES.map((flake, idx) => (
+            <span
+              key={idx}
+              className="snowflake"
+              style={{
+                left: flake.left,
+                width: `${flake.size}px`,
+                height: `${flake.size}px`,
+                animationDuration: flake.duration,
+                animationDelay: flake.delay,
+                opacity: flake.opacity,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Compact Liquid Glass Search Bar + Holiday Toggle */}
+      <div className="home-topbar">
+        <form onSubmit={handleSearch} className="search-form">
+          <input
+            type="text"
+            placeholder="Search movies, genres, titles..."
+            className="search-input"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          <button type="submit" className="search-button" disabled={loading}>
+            Search
+          </button>
+        </form>
+
+        <button
+          type="button"
+          className={`festive-toggle-btn ${festiveMode ? "on" : ""}`}
+          onClick={toggleFestiveMode}
+          aria-pressed={festiveMode}
+          title={festiveMode ? "Turn off holiday mode" : "Turn on holiday mode"}
+        >
+          {festiveMode ? "❄ Holiday On" : "❄ Holiday Off"}
         </button>
-      </form>
+      </div>
 
       {error && <div className="error-message">{error}</div>}
 
@@ -223,7 +285,7 @@ function Home() {
                   className="hero-play-btn"
                   onClick={() => handleSelectMovie(activeHero, true)}
                 >
-                  ▶ Watch Now
+                  ▶️ Watch Now
                 </button>
                 <button
                   type="button"
