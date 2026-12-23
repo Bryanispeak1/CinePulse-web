@@ -415,18 +415,20 @@ body,
     font-size: 0.74rem;
   }
 }
+
+.snowfall-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999;
+  overflow: hidden;
+}
 /* Winter Vignette / Frost Edge */
 .winter-vignette {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 40;
-  background: radial-gradient(
-    circle at 50% 45%,
-    transparent 52%,
-    rgba(15, 81, 50, 0.14) 84%,
-    rgba(186, 230, 253, 0.08) 100%
-  );
 }
 
 /* Glass String Lights */
