@@ -10,14 +10,16 @@ body,
   width: 100%;
   max-width: 100%;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .home {
   width: 100%;
-  max-width: 100%;
+  max-width: 1280px;
   min-width: 0;
-  overflow-x: hidden;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  overflow-x: clip;
 }
 
 .home-section,
@@ -28,8 +30,11 @@ body,
   min-width: 0;
 }
 
-/* Force search bar + toggle to never push wider than screen */
+/* Topbar: Search + Holiday Toggle */
 .home-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   max-width: 780px;
   min-width: 0;
@@ -37,14 +42,11 @@ body,
 }
 
 .home-topbar .search-form {
+  flex: 1;
   width: 100%;
+  max-width: none;
   min-width: 0;
-}
-
-.home {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 24px 20px 48px;
+  margin: 0;
 }
 
 .search-form {
@@ -95,6 +97,27 @@ body,
   background-color: var(--accent-hover);
 }
 
+.festive-toggle-btn {
+  flex-shrink: 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.festive-toggle-btn.on {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(15, 81, 50, 0.35);
+  color: #fef3c7;
+}
+
 .loading,
 .error-message {
   text-align: center;
@@ -110,12 +133,234 @@ body,
   border-color: rgba(251, 113, 133, 0.35);
 }
 
+.recently-watched-section {
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 0;
+}
+
+.section-header h2,
+.section-title {
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  padding: 0;
+}
+
+.movies-rail {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rail-item {
+  flex: 0 0 136px;
+  width: 136px;
+  min-width: 136px;
+  position: relative;
+}
+
 .movies-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
   gap: 18px;
 }
 
+/* Holiday Picks & Festive Overrides */
+.holiday-picks-section {
+  margin-bottom: 24px;
+}
+
+.holiday-picks-title {
+  color: #fef3c7;
+}
+
+.holiday-picks-badge {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  background: rgba(15, 81, 50, 0.45);
+  color: #fef3c7;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.holiday-filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.holiday-filter-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.holiday-chip {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.holiday-chip.active {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(15, 81, 50, 0.45);
+  color: #fef3c7;
+}
+
+.holiday-rail .rail-item:hover {
+  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.28));
+}
+
+.home.festive-active .hero-carousel {
+  border-color: rgba(251, 191, 36, 0.38);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.5),
+    0 0 28px rgba(15, 81, 50, 0.28);
+}
+
+.home.festive-active .hero-badge {
+  background: rgba(15, 81, 50, 0.55);
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fef3c7;
+}
+
+.home.festive-active .search-form {
+  border-color: rgba(251, 191, 36, 0.28);
+}
+
+/* Overlays */
+.winter-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background: radial-gradient(
+    circle at 50% 45%,
+    transparent 52%,
+    rgba(15, 81, 50, 0.14) 84%,
+    rgba(186, 230, 253, 0.08) 100%
+  );
+}
+
+.snowfall-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999;
+  overflow: hidden;
+}
+
+.snowflake {
+  display: block;
+  position: absolute;
+  top: -14px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translateY(-10px) translateX(0);
+  }
+  50% {
+    transform: translateY(50vh) translateX(18px);
+  }
+  100% {
+    transform: translateY(105vh) translateX(-10px);
+  }
+}
+
+/* Glass String Lights */
+.glass-string-lights {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 6px 14px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 10, 12, 0.72),
+    rgba(8, 10, 12, 0.15)
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.string-bulb {
+  width: 8px;
+  height: 11px;
+  border-radius: 999px;
+  animation: bulbPulse 2.4s ease-in-out infinite alternate;
+}
+
+.bulb-gold {
+  background: #fbbf24;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+}
+
+.bulb-pine {
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.75);
+}
+
+.bulb-crimson {
+  background: #fb7185;
+  box-shadow: 0 0 10px rgba(251, 113, 133, 0.75);
+}
+
+.bulb-ice {
+  background: #bae6fd;
+  box-shadow: 0 0 10px rgba(186, 230, 253, 0.8);
+}
+
+@keyframes bulbPulse {
+  from {
+    opacity: 0.42;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(1px);
+  }
+}
+
+/* Player Modal */
 .player-modal {
   position: fixed;
   inset: 0;
@@ -183,6 +428,15 @@ body,
     padding: 16px 12px 32px;
   }
 
+  .home-topbar {
+    margin-bottom: 14px;
+  }
+
+  .festive-toggle-btn {
+    padding: 8px 10px;
+    font-size: 0.74rem;
+  }
+
   .search-form {
     padding: 4px 6px 4px 14px;
     margin-bottom: 20px;
@@ -218,7 +472,6 @@ body,
   }
 }
 
-/* Desktop layout */
 @media (min-width: 641px) {
   .home {
     max-width: 1520px;
@@ -231,6 +484,12 @@ body,
     padding: 7px 8px 7px 20px;
   }
 
+  .rail-item {
+    flex: 0 0 176px;
+    width: 176px;
+    min-width: 176px;
+  }
+
   .movies-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     column-gap: 24px;
@@ -240,295 +499,6 @@ body,
   .player-content {
     max-width: 960px;
   }
-}
-.recently-watched-section {
-  margin-bottom: 3rem;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-  padding: 0;
-}
-
-.section-header h2,
-.section-title {
-  color: #ffffff;
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin: 0;
-  padding: 0;
-}
-
-.home {
-  overflow-x: clip;
-}
-
-/* Topbar: keep Search + Holiday Toggle on one row */
-.home-topbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 780px;
-  margin: 0 auto 18px;
-}
-
-.home-topbar .search-form {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  max-width: none;
-}
-
-.festive-toggle-btn {
-  flex-shrink: 0;
-  padding: 9px 12px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-muted);
-  font-size: 0.78rem;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-.festive-toggle-btn.on {
-  border-color: rgba(251, 191, 36, 0.55);
-  background: rgba(15, 81, 50, 0.35);
-  color: #fef3c7;
-}
-
-/* Horizontal rails: prevent vertical card stretching */
-.movies-rail {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  overflow-x: auto;
-  padding-bottom: 8px;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
-}
-
-.rail-item {
-  flex: 0 0 136px;
-  width: 136px;
-  min-width: 136px;
-}
-
-@media (min-width: 641px) {
-  .rail-item {
-    flex: 0 0 176px;
-    width: 176px;
-    min-width: 176px;
-  }
-}
-
-/* Holiday Picks styling */
-.holiday-picks-section {
-  margin-bottom: 24px;
-}
-
-.holiday-picks-title {
-  color: #fef3c7;
-}
-
-.holiday-picks-badge {
-  flex-shrink: 0;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(251, 191, 36, 0.5);
-  background: rgba(15, 81, 50, 0.45);
-  color: #fef3c7;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-/* Subtle Holiday Accent Overrides */
-.home.festive-active .hero-carousel {
-  border-color: rgba(251, 191, 36, 0.38);
-  box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.5),
-    0 0 28px rgba(15, 81, 50, 0.28);
-}
-
-.home.festive-active .hero-badge {
-  background: rgba(15, 81, 50, 0.55);
-  border-color: rgba(251, 191, 36, 0.65);
-  color: #fef3c7;
-}
-
-.home.festive-active .search-form {
-  border-color: rgba(251, 191, 36, 0.28);
-}
-
-/* Pure-CSS Snowfall Overlay */
-.snowfall-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9999;
-  overflow: hidden;
-}
-
-.snowflake {
-  display: block;
-  position: absolute;
-  top: -14px;
-  border-radius: 50%;
-  background-color: #ffffff;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
-  animation-name: snowfall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform;
-}
-
-@keyframes snowfall {
-  0% {
-    transform: translateY(-10px) translateX(0);
-  }
-  50% {
-    transform: translateY(50vh) translateX(18px);
-  }
-  100% {
-    transform: translateY(105vh) translateX(-10px);
-  }
-}
-
-@media (max-width: 640px) {
-  .home-topbar {
-    margin-bottom: 14px;
-  }
-
-  .festive-toggle-btn {
-    padding: 8px 10px;
-    font-size: 0.74rem;
-  }
-}
-
-.snowfall-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 99999;
-  overflow: hidden;
-}
-/* Winter Vignette / Frost Edge */
-.winter-vignette {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 40;
-}
-
-/* Glass String Lights */
-.glass-string-lights {
-  display: flex;
-  justify-content: space-evenly;
-  align-items: center;
-  padding: 6px 14px 4px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(
-    to bottom,
-    rgba(8, 10, 12, 0.72),
-    rgba(8, 10, 12, 0.15)
-  );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.string-bulb {
-  width: 8px;
-  height: 11px;
-  border-radius: 999px;
-  animation: bulbPulse 2.4s ease-in-out infinite alternate;
-}
-
-.bulb-gold {
-  background: #fbbf24;
-  box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
-}
-
-.bulb-pine {
-  background: #34d399;
-  box-shadow: 0 0 10px rgba(52, 211, 153, 0.75);
-}
-
-.bulb-crimson {
-  background: #fb7185;
-  box-shadow: 0 0 10px rgba(251, 113, 133, 0.75);
-}
-
-.bulb-ice {
-  background: #bae6fd;
-  box-shadow: 0 0 10px rgba(186, 230, 253, 0.8);
-}
-
-@keyframes bulbPulse {
-  from {
-    opacity: 0.42;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(1px);
-  }
-}
-
-/* Season Quick-Filter Chips */
-.holiday-filter-chips {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 10px;
-  margin-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.holiday-filter-chips::-webkit-scrollbar {
-  display: none;
-}
-
-.holiday-chip {
-  flex-shrink: 0;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(251, 191, 36, 0.25);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-muted);
-  font-size: 0.76rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.holiday-chip.active {
-  border-color: rgba(251, 191, 36, 0.65);
-  background: rgba(15, 81, 50, 0.45);
-  color: #fef3c7;
-}
-
-/* Holiday Card Glow & Badge */
-.holiday-rail .rail-item {
-  position: relative;
-}
-
-.holiday-rail .rail-item:hover {
-  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.28));
 }
 
 @media (prefers-reduced-motion: reduce) {
