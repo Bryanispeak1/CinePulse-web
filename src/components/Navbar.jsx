@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
+import { useAuth } from "../contexts/useAuth";
+import { useMovieContext } from "../contexts/useMovieContext";
 import "../css/Navbar.css";
 
 function NavBar() {
@@ -7,9 +9,26 @@ function NavBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const apkUrl = import.meta.env.VITE_APK_DOWNLOAD_URL?.trim();
 
+  const { user, isAuthenticated, openAuthModal, logoutUser } = useAuth();
+  const { syncing, syncNow } = useMovieContext();
+
   const closeMenu = () => setMenuOpen(false);
   const getNavClass = ({ isActive }) =>
     isActive ? "nav-link active" : "nav-link";
+
+  const handleOpenAuth = (mode) => {
+    closeMenu();
+    openAuthModal(mode);
+  };
+
+  const handleSync = () => {
+    syncNow();
+  };
+
+  const handleLogout = () => {
+    closeMenu();
+    logoutUser();
+  };
 
   return (
     <>
@@ -43,6 +62,46 @@ function NavBar() {
                 Download APK
               </a>
             )}
+
+            <div className="nav-auth">
+              {isAuthenticated ? (
+                <>
+                  <span className="nav-user">{user?.name || user?.email}</span>
+                  <button
+                    type="button"
+                    className="nav-link nav-sync-btn"
+                    onClick={handleSync}
+                    disabled={syncing}
+                  >
+                    {syncing ? "Syncing..." : "Sync"}
+                  </button>
+                  <button
+                    type="button"
+                    className="nav-link nav-logout-btn"
+                    onClick={handleLogout}
+                  >
+                    Log Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="nav-link nav-auth-btn"
+                    onClick={() => handleOpenAuth("login")}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    className="nav-link nav-auth-btn"
+                    onClick={() => handleOpenAuth("signup")}
+                  >
+                    Sign Up
+                  </button>
+                </>
+              )}
+            </div>
           </div>
 
           <button
@@ -88,6 +147,46 @@ function NavBar() {
                 Download APK
               </a>
             )}
+
+            <div className="nav-auth mobile-auth">
+              {isAuthenticated ? (
+                <>
+                  <span className="nav-user">{user?.name || user?.email}</span>
+                  <button
+                    type="button"
+                    className="nav-link nav-sync-btn"
+                    onClick={handleSync}
+                    disabled={syncing}
+                  >
+                    {syncing ? "Syncing..." : "Sync"}
+                  </button>
+                  <button
+                    type="button"
+                    className="nav-link nav-logout-btn"
+                    onClick={handleLogout}
+                  >
+                    Log Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="nav-link nav-auth-btn"
+                    onClick={() => handleOpenAuth("login")}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    className="nav-link nav-auth-btn"
+                    onClick={() => handleOpenAuth("signup")}
+                  >
+                    Sign Up
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         )}
       </header>

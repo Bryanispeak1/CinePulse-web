@@ -7,11 +7,13 @@ import Watchlist from "./pages/watchlist";
 import Anime from "./pages/Anime";
 import NavBar from "./components/Navbar";
 import SplashScreen from "./components/SplashScreen";
+import AuthModal from "./components/AuthModal";
+import { AuthProvider } from "./contexts/AuthContext";
 import { MovieProvider } from "./contexts/MovieContext";
 
 function App() {
   const [showSplash, setShowSplash] = useState(
-    () => !sessionStorage.getItem("hasSeenIntro")
+    () => !sessionStorage.getItem("hasSeenIntro"),
   );
 
   const handleSplashFinish = useCallback(() => {
@@ -20,18 +22,21 @@ function App() {
   }, []);
 
   return (
-    <MovieProvider>
-      {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
-      <NavBar />
-      <main className="main-content">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/favorites" element={<Favorites />} />
-          <Route path="/watchlist" element={<Watchlist />} />
-          <Route path="/anime" element={<Anime />} />
-        </Routes>
-      </main>
-    </MovieProvider>
+    <AuthProvider>
+      <MovieProvider>
+        {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
+        <NavBar />
+        <main className="main-content">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/favorites" element={<Favorites />} />
+            <Route path="/watchlist" element={<Watchlist />} />
+            <Route path="/anime" element={<Anime />} />
+          </Routes>
+        </main>
+        <AuthModal />
+      </MovieProvider>
+    </AuthProvider>
   );
 }
 

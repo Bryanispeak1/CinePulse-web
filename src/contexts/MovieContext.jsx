@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { MovieContext } from "./useMovieContext";
+import { useAuth } from "../contexts/useAuth";
+import { useCloudSync } from "../hooks/useCloudSync";
 import {
-  getFavorites,
   addToFavorites as apiAddToFavorites,
   removeFromFavorites as apiRemoveFromFavorites,
-  getWatchlist,
   addToWatchlist as apiAddToWatchlist,
   removeFromWatchlist as apiRemoveFromWatchlist,
 } from "../services/backend";
@@ -42,6 +42,8 @@ function fromApiMovie(item) {
 }
 
 export const MovieProvider = ({ children }) => {
+  const { isAuthenticated, openAuthModal } = useAuth();
+
   const [favorites, setFavorites] = useState(() =>
     readStorageArray("favorites"),
   );
@@ -58,40 +60,40 @@ export const MovieProvider = ({ children }) => {
     localStorage.setItem("watchlist", JSON.stringify(watchlist));
   }, [watchlist]);
 
-  // Initial sync from backend (falls back silently to localStorage if server is offline)
-  useEffect(() => {
-    let active = true;
-
-    async function syncFromBackend() {
-      try {
-        const [favData, watchData] = await Promise.all([
-          getFavorites(),
-          getWatchlist(),
-        ]);
-
-        if (!active) return;
-
-        if (Array.isArray(favData?.items)) {
-          setFavorites(favData.items.map(fromApiMovie));
-        }
-        if (Array.isArray(watchData?.items)) {
-          setWatchlist(watchData.items.map(fromApiMovie));
-        }
-      } catch (err) {
-        console.warn("Backend offline, using localStorage cache:", err.message);
+  const handleSynced = useCallback(
+    ({ watchlist: watchData, favorites: favData }) => {
+      if (Array.isArray(favData?.items)) {
+        setFavorites(favData.items.map(fromApiMovie));
       }
-    }
+      if (Array.isArray(watchData?.items)) {
+        setWatchlist(watchData.items.map(fromApiMovie));
+      }
+    },
+    [],
+  );
 
-    syncFromBackend();
-    return () => {
-      active = false;
-    };
+  const handleCleared = useCallback(() => {
+    setFavorites([]);
+    setWatchlist([]);
+    localStorage.removeItem("favorites");
+    localStorage.removeItem("watchlist");
   }, []);
+
+  const { syncing, lastSyncedAt, syncError, syncNow } = useCloudSync(
+    handleSynced,
+    handleCleared,
+  );
 
   const addToFavorites = (movie) => {
     if (favorites.some((item) => String(item.id) === String(movie.id))) return;
 
     setFavorites((prev) => [...prev, movie]);
+
+    if (!isAuthenticated) {
+      openAuthModal("login");
+      return;
+    }
+
     apiAddToFavorites(toApiMovie(movie)).catch((err) => {
       console.warn("Failed to sync favorite to backend:", err.message);
     });
@@ -101,6 +103,9 @@ export const MovieProvider = ({ children }) => {
     setFavorites((prev) =>
       prev.filter((movie) => String(movie.id) !== String(movieId)),
     );
+
+    if (!isAuthenticated) return;
+
     apiRemoveFromFavorites(String(movieId)).catch((err) => {
       console.warn("Failed to delete favorite from backend:", err.message);
     });
@@ -114,6 +119,12 @@ export const MovieProvider = ({ children }) => {
     if (watchlist.some((item) => String(item.id) === String(movie.id))) return;
 
     setWatchlist((prev) => [...prev, movie]);
+
+    if (!isAuthenticated) {
+      openAuthModal("login");
+      return;
+    }
+
     apiAddToWatchlist(toApiMovie(movie)).catch((err) => {
       console.warn("Failed to sync watchlist item to backend:", err.message);
     });
@@ -123,6 +134,9 @@ export const MovieProvider = ({ children }) => {
     setWatchlist((prev) =>
       prev.filter((movie) => String(movie.id) !== String(movieId)),
     );
+
+    if (!isAuthenticated) return;
+
     apiRemoveFromWatchlist(String(movieId)).catch((err) => {
       console.warn(
         "Failed to delete watchlist item from backend:",
@@ -144,6 +158,10 @@ export const MovieProvider = ({ children }) => {
     addToWatchlist,
     removeFromWatchlist,
     isInWatchlist,
+    syncing,
+    lastSyncedAt,
+    syncError,
+    syncNow,
   };
 
   return (

@@ -1,9 +1,21 @@
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:4000";
+const TOKEN_KEY = "cinepulse_auth_token";
+
+export const getAuthToken = () => localStorage.getItem(TOKEN_KEY);
+export const setAuthToken = (token) => {
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+};
 
 async function request(path, options = {}) {
+  const token = getAuthToken();
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...options.headers },
     ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
   });
 
   if (!res.ok) {
@@ -13,6 +25,19 @@ async function request(path, options = {}) {
 
   return res.json();
 }
+
+// Auth
+export const signup = (payload) =>
+  request("/api/auth/signup", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+export const login = (payload) =>
+  request("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+export const getCurrentUser = () => request("/api/auth/me");
 
 // Watchlist
 export const getWatchlist = () => request("/api/watchlist");
