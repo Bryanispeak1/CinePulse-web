@@ -8,6 +8,8 @@ import {
   clearRecentlyWatched,
 } from "../utils/recentlyWatched";
 import { useLocation, useNavigate } from "react-router-dom";
+import { getPreferences, updatePreferences } from "../services/backend";
+import { syncRecentlyWatchedFromBackend } from "../utils/recentlyWatched";
 
 const TMDB_BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
 const TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
@@ -110,6 +112,9 @@ function Home() {
     setFestiveMode((prev) => {
       const next = !prev;
       localStorage.setItem("cinepulse_festive_mode", String(next));
+      updatePreferences({ festiveMode: next }).catch((err) => {
+        console.warn("Failed to sync festive mode:", err.message);
+      });
       return next;
     });
   }, []);
@@ -121,6 +126,12 @@ function Home() {
     );
     return matched.length > 0 ? matched : holidayMovies;
   }, [holidayMovies, holidayFilter]);
+  const handleHolidayFilterChange = useCallback((chip) => {
+    setHolidayFilter(chip);
+    updatePreferences({ holidayFilter: chip }).catch((err) => {
+      console.warn("Failed to sync holiday filter:", err.message);
+    });
+  }, []);
 
   const heroMovies = useMemo(() => {
     if (lastSearch || movies.length === 0) return [];
@@ -171,6 +182,43 @@ function Home() {
       setRecentlyWatched(updated);
     }
   }
+
+  useEffect(() => {
+    let active = true;
+
+    async function syncInitialData() {
+      // Sync Recently Watched from backend into localStorage
+      syncRecentlyWatchedFromBackend();
+
+      // Sync Holiday Mode preference
+      try {
+        const prefs = await getPreferences();
+        if (!active) return;
+
+        if (typeof prefs?.festiveMode === "boolean") {
+          setFestiveMode(prefs.festiveMode);
+          localStorage.setItem(
+            "cinepulse_festive_mode",
+            String(prefs.festiveMode),
+          );
+        }
+        if (typeof prefs?.holidayFilter === "string") {
+          setHolidayFilter(prefs.holidayFilter);
+          localStorage.setItem(
+            "cinepulse_holiday_filter",
+            String(prefs.holidayFilter),
+          );
+        }
+      } catch (err) {
+        console.warn("Backend offline, using local preferences:", err.message);
+      }
+    }
+
+    syncInitialData();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!location.state?.playMovie) return;
@@ -468,7 +516,7 @@ function Home() {
                 key={chip}
                 type="button"
                 className={`holiday-chip ${holidayFilter === chip ? "active" : ""}`}
-                onClick={() => setHolidayFilter(chip)}
+                onClick={() => handleHolidayFilterChange(chip)}
               >
                 {chip}
               </button>
