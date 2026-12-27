@@ -1,6 +1,5 @@
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:4000";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:10000";
 const TOKEN_KEY = "cinepulse_auth_token";
-
 export const getAuthToken = () => localStorage.getItem(TOKEN_KEY);
 export const setAuthToken = (token) => {
   if (token) localStorage.setItem(TOKEN_KEY, token);
