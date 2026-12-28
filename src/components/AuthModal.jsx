@@ -12,6 +12,8 @@ export default function AuthModal() {
     signupUser,
   } = useAuth();
 
+  
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -223,3 +225,4 @@ export default function AuthModal() {
     </div>
   );
 }
+

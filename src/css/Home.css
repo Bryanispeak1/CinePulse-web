@@ -507,3 +507,31 @@ body,
     animation: none;
   }
 }
+.player-iframe-wrap {
+  position: relative;
+}
+
+.preview-countdown-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill, 999px);
+  background: rgba(7, 9, 15, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.preview-countdown-pill.is-urgent {
+  background: rgba(229, 9, 20, 0.88);
+  border-color: rgba(255, 138, 144, 0.55);
+  color: #ffffff;
+}

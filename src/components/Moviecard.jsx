@@ -7,29 +7,21 @@ function Moviecard({
   festive = false,
   isHolidayPick = false,
 }) {
-  const {
-    isFavorite,
-    addToFavorites,
-    removeFromFavorites,
-    isInWatchlist,
-    addToWatchlist,
-    removeFromWatchlist,
-  } = useMovieContext();
+  const { isFavorite, toggleFavorite, isInWatchlist, toggleWatchlist } =
+    useMovieContext();
   const favorite = isFavorite(movie.id);
   const watchlisted = isInWatchlist(movie.id);
 
   function onfavoriteclick(e) {
     e.preventDefault();
     e.stopPropagation();
-    if (favorite) removeFromFavorites(movie.id);
-    else addToFavorites(movie);
+    toggleFavorite(movie);
   }
 
   function onWatchlistclick(e) {
     e.preventDefault();
     e.stopPropagation();
-    if (watchlisted) removeFromWatchlist(movie.id);
-    else addToWatchlist(movie);
+    toggleWatchlist(movie);
   }
 
   const showHolidayBadge = festive && isHolidayPick;

@@ -10,6 +10,8 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import { getPreferences, updatePreferences } from "../services/backend";
 import { syncRecentlyWatchedFromBackend } from "../utils/recentlyWatched";
+import { useAuth } from "../contexts/useAuth";
+import { usePreviewGate } from "../hooks/usePreviewGate";
 
 const TMDB_BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
 const TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
@@ -82,6 +84,7 @@ function matchesHolidayFilter(movie, filter) {
 }
 
 function Home() {
+  const { isAuthenticated, openAuthModal } = useAuth();
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [streamActive, setStreamActive] = useState(false);
   const [server, setServer] = useState("binge");
@@ -336,6 +339,17 @@ function Home() {
       ? `https://bingeapi.st/embed/movie/${selectedMovie.id}`
       : `https://vidlink.pro/movie/${selectedMovie.id}`
     : "";
+    const handlePreviewExpire = useCallback(() => {
+  setStreamActive(false);
+}, []);
+
+const { previewLocked, secondsLeft, resetPreviewGate } = usePreviewGate({
+  isAuthenticated,
+  openAuthModal,
+  active: Boolean(selectedMovie && streamActive),
+  mediaKey: selectedMovie ? `${selectedMovie.id}-${server}` : null,
+  onExpire: handlePreviewExpire,
+});
 
   const releaseYear = selectedMovie?.release_date
     ? selectedMovie.release_date.split("-")[0]
@@ -407,6 +421,12 @@ function Home() {
               ))}
             </div>
           )}
+
+          <div
+  className={`preview-countdown-pill ${secondsLeft <= 5 ? "is-urgent" : ""}`}
+>
+  Guest preview: {secondsLeft}s left
+</div>
 
           <div
             className="hero-backdrop"
@@ -659,53 +679,87 @@ function Home() {
               )}
             </div>
 
-            <div className="custom-player-stage">
-              {!streamActive ? (
-                <div className="player-preview-card">
-                  {selectedMovie.poster_path && (
-                    <img
-                      src={getImageUrl(selectedMovie.poster_path)}
-                      alt={selectedMovie.title}
-                      className="player-preview-poster"
-                    />
-                  )}
-                  <div className="player-preview-details">
-                    <h4>{selectedMovie.title}</h4>
-                    <p>
-                      Ready in the Cine Pulse player. Press Play Stream to load
-                      the embed player or open directly in a new tab if blocked.
-                    </p>
-                    <div className="player-preview-actions">
-                      <button
-                        type="button"
-                        className="play-stream-btn"
-                        onClick={() => setStreamActive(true)}
-                      >
-                        Play Stream
-                      </button>
-                      <a
-                        href={movieEmbedUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="player-external-link"
-                      >
-                        Open in New Tab
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="player-iframe-wrap">
-                  <iframe
-                    key={`${selectedMovie.id}-${server}`}
-                    src={movieEmbedUrl}
-                    title={selectedMovie.title}
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
+<div className="custom-player-stage">
+  {!streamActive ? (
+    <div className="player-preview-card">
+      {selectedMovie.poster_path && (
+        <img
+          src={getImageUrl(selectedMovie.poster_path)}
+          alt={selectedMovie.title}
+          className="player-preview-poster"
+        />
+      )}
+      <div className="player-preview-details">
+        <h4>{selectedMovie.title}</h4>
+        <p>
+          {previewLocked && !isAuthenticated
+            ? "Your 30-second guest preview ended. Sign in to keep watching full streams."
+            : isAuthenticated
+              ? "Ready in the Cine Pulse player. Press Play Stream to load the embed player."
+              : "Guests get a 30-second preview. Sign in anytime for uninterrupted playback."}
+        </p>
+        <div className="player-preview-actions">
+          {!isAuthenticated && previewLocked ? (
+            <>
+              <button
+                type="button"
+                className="play-stream-btn"
+                onClick={() => openAuthModal("login")}
+              >
+                Sign In to Continue
+              </button>
+              <button
+                type="button"
+                className="glass-control-btn"
+                onClick={() => openAuthModal("signup")}
+              >
+                Sign Up
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="play-stream-btn"
+                onClick={() => {
+                  resetPreviewGate();
+                  setStreamActive(true);
+                }}
+              >
+                Play Stream
+              </button>
+              {isAuthenticated && (
+                <a
+                  href={movieEmbedUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="player-external-link"
+                >
+                  Open in New Tab
+                </a>
               )}
-            </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div className="player-iframe-wrap">
+      {!isAuthenticated && (
+        <div className="preview-countdown-pill">
+          Guest preview: {secondsLeft}s left
+        </div>
+      )}
+      <iframe
+        key={`${selectedMovie.id}-${server}`}
+        src={movieEmbedUrl}
+        title={selectedMovie.title}
+        allow="autoplay; fullscreen; picture-in-picture"
+        allowFullScreen
+      />
+    </div>
+  )}
+</div>
 
             <p className="embed-fallback-note">
               Embed blocked or redirected?{" "}

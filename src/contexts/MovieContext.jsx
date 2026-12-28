@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { MovieContext } from "./useMovieContext";
 import { useAuth } from "../contexts/useAuth";
 import { useCloudSync } from "../hooks/useCloudSync";
+import { requireAuth } from "../utils/requireAuth";
 import {
   addToFavorites as apiAddToFavorites,
   removeFromFavorites as apiRemoveFromFavorites,
@@ -51,14 +52,16 @@ export const MovieProvider = ({ children }) => {
     readStorageArray("watchlist"),
   );
 
-  // Keep localStorage mirrored as an offline/instant cache
+  // Keep localStorage mirrored as an offline/instant cache for signed-in users
   useEffect(() => {
+    if (!isAuthenticated) return;
     localStorage.setItem("favorites", JSON.stringify(favorites));
-  }, [favorites]);
+  }, [favorites, isAuthenticated]);
 
   useEffect(() => {
+    if (!isAuthenticated) return;
     localStorage.setItem("watchlist", JSON.stringify(watchlist));
-  }, [watchlist]);
+  }, [watchlist, isAuthenticated]);
 
   const handleSynced = useCallback(
     ({ watchlist: watchData, favorites: favData }) => {
@@ -79,84 +82,123 @@ export const MovieProvider = ({ children }) => {
     localStorage.removeItem("watchlist");
   }, []);
 
-  const { syncing, lastSyncedAt, syncError, syncNow } = useCloudSync(
+  const { syncing, lastSyncedAt, syncError, syncNow: rawSyncNow } = useCloudSync(
     handleSynced,
     handleCleared,
   );
 
-  const addToFavorites = (movie) => {
-    if (favorites.some((item) => String(item.id) === String(movie.id))) return;
+  const syncNow = useCallback(() => {
+    if (!requireAuth(isAuthenticated, openAuthModal)) return;
+    return rawSyncNow();
+  }, [isAuthenticated, openAuthModal, rawSyncNow]);
 
-    setFavorites((prev) => [...prev, movie]);
+  const isFavorite = useCallback(
+    (movieId) =>
+      favorites.some((movie) => String(movie.id) === String(movieId)),
+    [favorites],
+  );
 
-    if (!isAuthenticated) {
-      openAuthModal("login");
-      return;
-    }
+  const isInWatchlist = useCallback(
+    (movieId) =>
+      watchlist.some((movie) => String(movie.id) === String(movieId)),
+    [watchlist],
+  );
 
-    apiAddToFavorites(toApiMovie(movie)).catch((err) => {
-      console.warn("Failed to sync favorite to backend:", err.message);
-    });
-  };
+  const addToFavorites = useCallback(
+    (movie) => {
+      if (!requireAuth(isAuthenticated, openAuthModal)) return;
+      if (favorites.some((item) => String(item.id) === String(movie.id))) return;
 
-  const removeFromFavorites = (movieId) => {
-    setFavorites((prev) =>
-      prev.filter((movie) => String(movie.id) !== String(movieId)),
-    );
+      setFavorites((prev) => [...prev, movie]);
 
-    if (!isAuthenticated) return;
+      apiAddToFavorites(toApiMovie(movie)).catch((err) => {
+        console.warn("Failed to sync favorite to backend:", err.message);
+      });
+    },
+    [favorites, isAuthenticated, openAuthModal],
+  );
 
-    apiRemoveFromFavorites(String(movieId)).catch((err) => {
-      console.warn("Failed to delete favorite from backend:", err.message);
-    });
-  };
+  const removeFromFavorites = useCallback(
+    (movieId) => {
+      if (!requireAuth(isAuthenticated, openAuthModal)) return;
 
-  const isFavorite = (movieId) => {
-    return favorites.some((movie) => String(movie.id) === String(movieId));
-  };
-
-  const addToWatchlist = (movie) => {
-    if (watchlist.some((item) => String(item.id) === String(movie.id))) return;
-
-    setWatchlist((prev) => [...prev, movie]);
-
-    if (!isAuthenticated) {
-      openAuthModal("login");
-      return;
-    }
-
-    apiAddToWatchlist(toApiMovie(movie)).catch((err) => {
-      console.warn("Failed to sync watchlist item to backend:", err.message);
-    });
-  };
-
-  const removeFromWatchlist = (movieId) => {
-    setWatchlist((prev) =>
-      prev.filter((movie) => String(movie.id) !== String(movieId)),
-    );
-
-    if (!isAuthenticated) return;
-
-    apiRemoveFromWatchlist(String(movieId)).catch((err) => {
-      console.warn(
-        "Failed to delete watchlist item from backend:",
-        err.message,
+      setFavorites((prev) =>
+        prev.filter((movie) => String(movie.id) !== String(movieId)),
       );
-    });
-  };
 
-  const isInWatchlist = (movieId) => {
-    return watchlist.some((movie) => String(movie.id) === String(movieId));
-  };
+      apiRemoveFromFavorites(String(movieId)).catch((err) => {
+        console.warn("Failed to delete favorite from backend:", err.message);
+      });
+    },
+    [isAuthenticated, openAuthModal],
+  );
+
+  const toggleFavorite = useCallback(
+    (movie) => {
+      if (!requireAuth(isAuthenticated, openAuthModal)) return;
+      if (isFavorite(movie.id)) {
+        removeFromFavorites(movie.id);
+      } else {
+        addToFavorites(movie);
+      }
+    },
+    [addToFavorites, isAuthenticated, isFavorite, openAuthModal, removeFromFavorites],
+  );
+
+  const addToWatchlist = useCallback(
+    (movie) => {
+      if (!requireAuth(isAuthenticated, openAuthModal)) return;
+      if (watchlist.some((item) => String(item.id) === String(movie.id))) return;
+
+      setWatchlist((prev) => [...prev, movie]);
+
+      apiAddToWatchlist(toApiMovie(movie)).catch((err) => {
+        console.warn("Failed to sync watchlist item to backend:", err.message);
+      });
+    },
+    [isAuthenticated, openAuthModal, watchlist],
+  );
+
+  const removeFromWatchlist = useCallback(
+    (movieId) => {
+      if (!requireAuth(isAuthenticated, openAuthModal)) return;
+
+      setWatchlist((prev) =>
+        prev.filter((movie) => String(movie.id) !== String(movieId)),
+      );
+
+      apiRemoveFromWatchlist(String(movieId)).catch((err) => {
+        console.warn(
+          "Failed to delete watchlist item from backend:",
+          err.message,
+        );
+      });
+    },
+    [isAuthenticated, openAuthModal],
+  );
+
+  const toggleWatchlist = useCallback(
+    (movie) => {
+      if (!requireAuth(isAuthenticated, openAuthModal)) return;
+      if (isInWatchlist(movie.id)) {
+        removeFromWatchlist(movie.id);
+      } else {
+        addToWatchlist(movie);
+      }
+    },
+    [addToWatchlist, isAuthenticated, isInWatchlist, openAuthModal, removeFromWatchlist],
+  );
 
   const value = {
     favorites,
     addToFavorites,
     removeFromFavorites,
+    toggleFavorite,
     isFavorite,
     watchlist,
     addToWatchlist,
     removeFromWatchlist,
+    toggleWatchlist,
     isInWatchlist,
     syncing,
     lastSyncedAt,

@@ -69,6 +69,10 @@ function Watchlist() {
   }
 
   const handleSelectMovie = (movie) => {
+     if (!isAuthenticated) {
+    openAuthModal("login");
+    return;
+  }
     // Home listens for location.state.playMovie and opens the player
     navigate("/", { state: { playMovie: movie } });
   };
