@@ -10,6 +10,7 @@ import SplashScreen from "./components/SplashScreen";
 import AuthModal from "./components/AuthModal";
 import { AuthProvider } from "./contexts/AuthContext";
 import { MovieProvider } from "./contexts/MovieContext";
+import SharedWatchlist from "./pages/SharedWatchlist";
 
 function App() {
   const [showSplash, setShowSplash] = useState(
@@ -32,6 +33,7 @@ function App() {
             <Route path="/favorites" element={<Favorites />} />
             <Route path="/watchlist" element={<Watchlist />} />
             <Route path="/anime" element={<Anime />} />
+            <Route path="/shared/:code" element={<SharedWatchlist />} />
           </Routes>
         </main>
         <AuthModal />
