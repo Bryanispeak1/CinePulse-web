@@ -76,32 +76,10 @@
   color: #ffffff;
 }
 
-.navbar-toggle {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font-size: 1.05rem;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.mobile-only {
+.mobile-only,
+.mobile-top-actions,
+.mobile-bottom-nav {
   display: none;
-}
-
-.mobile-drawer {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 8px 16px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  border-top: 1px solid var(--border-subtle);
 }
 
 .apk-banner-popup {
@@ -162,27 +140,6 @@
   justify-content: center;
 }
 
-@media (max-width: 768px) {
-  .desktop-only {
-    display: none;
-  }
-
-  .mobile-only {
-    display: inline-flex;
-  }
-
-  .apk-banner-popup {
-    flex-direction: column;
-    align-items: flex-start;
-    width: calc(100% - 24px);
-    font-size: 0.84rem;
-  }
-
-  .apk-banner-actions {
-    width: 100%;
-    justify-content: space-between;
-  }
-}
 .nav-auth {
   display: flex;
   align-items: center;
@@ -240,7 +197,80 @@
   white-space: nowrap;
 }
 
-.mobile-auth {
-  flex-wrap: wrap;
-  padding-top: 0.5rem;
+@media (max-width: 768px) {
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-action-btn {
+    padding: 6px 11px;
+    font-size: 0.78rem;
+  }
+
+  /* Keep the APK popup above the fixed bottom tab bar */
+  .main-content {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .apk-banner-popup {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 940;
+    width: auto;
+    margin: 0;
+    flex-direction: row;
+    align-items: center;
+    font-size: 0.82rem;
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(7, 9, 15, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border-subtle);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 5px 4px;
+    border-radius: var(--radius-md);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .mobile-nav-item.active {
+    color: #ffffff;
+    background: rgba(229, 9, 20, 0.18);
+  }
+
+  .mobile-nav-icon {
+    font-size: 1rem;
+    line-height: 1.1;
+  }
 }
