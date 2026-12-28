@@ -186,3 +186,111 @@
   color: #ffffff;
   background-color: rgba(255, 255, 255, 0.08);
 }
+/* Password input + eye button alignment */
+.auth-modal-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-modal-password-wrap .auth-modal-input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.auth-modal-eye-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(248, 250, 252, 0.72);
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.auth-modal-eye-btn:hover,
+.auth-modal-eye-btn:focus-visible {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  outline: none;
+}
+
+/* Forgot password / Back to Sign In row */
+.auth-modal-helper-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -2px;
+}
+
+.auth-modal-link-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #93c5fd;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.auth-modal-link-btn:hover,
+.auth-modal-link-btn:focus-visible {
+  color: #bfdbfe;
+  text-decoration: underline;
+  outline: none;
+}
+
+/* Reset request / update confirmation */
+.auth-modal-success {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.auth-modal-card .auth-modal-password-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.auth-modal-card .auth-modal-password-wrap .auth-modal-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 44px;
+}
+
+.auth-modal-card .auth-modal-password-wrap .auth-modal-eye-btn {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  left: auto;
+  bottom: auto;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(248, 250, 252, 0.78);
+  cursor: pointer;
+}
