@@ -2,6 +2,19 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/useAuth";
 import { requestPasswordReset, resetPassword } from "../services/backend";
 import "../css/AuthModal.css";
+import { API_BASE } from "../services/api";
+
+
+
+<button
+  type="button"
+  className="google-auth-btn"
+  onClick={() => {
+    window.location.href = `${API_BASE}/api/auth/google`;
+  }}
+>
+  Continue with Google
+</button>
 
 export default function AuthModal() {
   const {

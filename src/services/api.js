@@ -1,6 +1,9 @@
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 const BASE_URL = "https://api.themoviedb.org/3";
 
+export const API_BASE =
+  import.meta.env.VITE_API_URL || "https://cinepulse-backend-ehns.onrender.com";
+
 export const getPopularMovies = async (signal) => {
   const response = await fetch(`${BASE_URL}/movie/popular?api_key=${API_KEY}`, {
     signal,
