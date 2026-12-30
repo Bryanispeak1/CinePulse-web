@@ -1,5 +1,5 @@
 import "./css/App.css";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import Home from "./pages/home";
 import Favorites from "./pages/favorites";
@@ -11,7 +11,42 @@ import AuthModal from "./components/AuthModal";
 import { AuthProvider } from "./contexts/AuthContext";
 import { MovieProvider } from "./contexts/MovieContext";
 import SharedWatchlist from "./pages/SharedWatchlist";
-import { useEffect } from "react";
+import { setAuthToken } from "./services/backend";
+
+function OAuthCallbackHandler() {
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash) {
+      const params = new URLSearchParams(hash.slice(1));
+      const authToken = params.get("authToken");
+
+      if (authToken) {
+        setAuthToken(authToken);
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname + window.location.search,
+        );
+        window.dispatchEvent(new Event("cinepulse:auth-updated"));
+      }
+    }
+
+    const searchParams = new URLSearchParams(window.location.search);
+    const authError = searchParams.get("authError");
+    if (authError) {
+      console.warn("Google OAuth error:", authError);
+      searchParams.delete("authError");
+      const nextQuery = searchParams.toString();
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + (nextQuery ? `?${nextQuery}` : ""),
+      );
+    }
+  }, []);
+
+  return null;
+}
 
 function App() {
   const [showSplash, setShowSplash] = useState(
@@ -23,41 +58,9 @@ function App() {
     setShowSplash(false);
   }, []);
 
-
-  useEffect(() => {
-  const hash = window.location.hash;
-  if (hash) {
-    const params = new URLSearchParams(hash.slice(1));
-    const authToken = params.get("authToken");
-
-    if (authToken) {
-      localStorage.setItem("token", authToken);
-      window.history.replaceState(
-        null,
-        "",
-        window.location.pathname + window.location.search
-      );
-      // Call your existing setToken(authToken) / fetchMe(authToken) helper here
-    }
-  }
-
-  const searchParams = new URLSearchParams(window.location.search);
-  const authError = searchParams.get("authError");
-  if (authError) {
-    // Surface a friendly message in your auth modal/toast
-    console.warn("Google OAuth error:", authError);
-    searchParams.delete("authError");
-    const nextQuery = searchParams.toString();
-    window.history.replaceState(
-      null,
-      "",
-      window.location.pathname + (nextQuery ? `?${nextQuery}` : "")
-    );
-  }
-}, []);
-
   return (
     <AuthProvider>
+      <OAuthCallbackHandler />
       <MovieProvider>
         {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
         <NavBar />

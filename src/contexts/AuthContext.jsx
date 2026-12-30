@@ -57,6 +57,17 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+    useEffect(() => {
+    const handleAuthUpdated = () => {
+      refreshUser();
+    };
+
+    window.addEventListener("cinepulse:auth-updated", handleAuthUpdated);
+    return () => {
+      window.removeEventListener("cinepulse:auth-updated", handleAuthUpdated);
+    };
+  }, [refreshUser]);
+
   useEffect(() => {
     const existingToken = getAuthToken();
     if (!existingToken) {
