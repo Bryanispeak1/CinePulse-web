@@ -6,15 +6,6 @@ import { API_BASE } from "../services/api";
 
 
 
-<button
-  type="button"
-  className="google-auth-btn"
-  onClick={() => {
-    window.location.href = `${API_BASE}/api/auth/google`;
-  }}
->
-  Continue with Google
-</button>
 
 export default function AuthModal() {
   const {
@@ -312,8 +303,7 @@ export default function AuthModal() {
             <div className="auth-modal-success">{statusMessage}</div>
           )}
           {error && <div className="auth-modal-error">{error}</div>}
-
-          <button
+                  <button
             type="submit"
             disabled={submitting}
             className="auth-modal-submit"
@@ -335,6 +325,20 @@ export default function AuthModal() {
                     : "Sign In"}
           </button>
         </form>
+
+        {!isForgot && !isReset && (
+          <div style={{ marginTop: "12px" }}>
+            <button
+              type="button"
+              className="google-auth-btn"
+              onClick={() => {
+                window.location.href = `${API_BASE}/api/auth/google`;
+              }}
+            >
+              Continue with Google
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
