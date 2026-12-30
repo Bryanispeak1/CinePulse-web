@@ -11,6 +11,7 @@ import AuthModal from "./components/AuthModal";
 import { AuthProvider } from "./contexts/AuthContext";
 import { MovieProvider } from "./contexts/MovieContext";
 import SharedWatchlist from "./pages/SharedWatchlist";
+import { useEffect } from "react";
 
 function App() {
   const [showSplash, setShowSplash] = useState(
